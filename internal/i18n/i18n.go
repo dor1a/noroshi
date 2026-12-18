@@ -28,12 +28,19 @@ func (t *Text) UnmarshalYAML(n *yaml.Node) error {
 		if err := n.Decode(&m); err != nil {
 			return err
 		}
-		for k := range m {
-			if Normalize(k) == "" {
+		// Keys are stored as Get looks them up: ko-KR is ko.
+		out := Text{}
+		for k, v := range m {
+			l := Normalize(k)
+			if l == "" {
 				return fmt.Errorf("line %d: unsupported locale %q", n.Line, k)
 			}
+			if _, dup := out[l]; dup {
+				return fmt.Errorf("line %d: locale %q is given twice", n.Line, l)
+			}
+			out[l] = v
 		}
-		*t = m
+		*t = out
 		return nil
 	default:
 		return fmt.Errorf("line %d: expected a string or a locale mapping", n.Line)

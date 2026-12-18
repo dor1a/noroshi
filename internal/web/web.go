@@ -135,6 +135,10 @@ type PageMeta struct {
 	Wordmark     *Logo
 	WordmarkDark *Logo
 	HideTitle    bool
+	// Description and OGImage are what link previews show under the title
+	// and beside it.
+	Description i18n.Text
+	OGImage     string
 }
 
 // Logo is a page logo loaded at startup.
@@ -286,6 +290,7 @@ var funcs = template.FuncMap{
 	"glyph":      glyph,
 	"statusIcon": statusIcon,
 	"favicon":    favicon,
+	"og":         og,
 	"initial":    initial,
 	"breakable":  breakable,
 	"asset":      asset,
@@ -825,6 +830,7 @@ type pageView struct {
 	Locale    string
 	Theme     string
 	DocTitle  string
+	OG        *ogView
 	Title     string
 	Brand     brand
 	Logo      string
@@ -953,6 +959,11 @@ func (s *Server) pageView(d *pageData, locale, theme string, multi, admin bool) 
 	v.To = time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, d.Loc)
 	v.From = v.To.AddDate(0, 0, -(Window - 1))
 	v.Favicon = v.Logo
+	path := "/"
+	if multi {
+		path = "/p/" + d.Page.Key
+	}
+	v.OG = s.pageOG(d.Page.Key, title, v.DocTitle, locale, path, admin)
 	if admin {
 		v.Home = "/pages"
 	}

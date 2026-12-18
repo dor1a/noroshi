@@ -156,7 +156,7 @@ func serve() error {
 	pageMeta := map[string]web.PageMeta{}
 	for _, p := range file.Pages {
 		pageNotify[p.Key] = p.Notify
-		meta := web.PageMeta{Private: p.Private()}
+		meta := web.PageMeta{Private: p.Private(), Description: p.Description, OGImage: p.OGImage}
 		if p.Logo != "" {
 			if meta.Logo, err = logo(p.Logo); err != nil {
 				// A missing logo should not take the status page down with it.

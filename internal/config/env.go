@@ -81,6 +81,10 @@ func LoadEnv() (Env, error) {
 		Theme:            or(get("NOROSHI_THEME"), "tokyonight"),
 		DevEmail:         get("NOROSHI_DEV_EMAIL"),
 	}
+	if e.BaseURL != "" && !PublicURL(e.BaseURL) {
+		// The value can hold a password, so the message leaves it out.
+		errs = append(errs, fmt.Errorf("NOROSHI_BASE_URL must be an http or https address with a host and no user name, query, or fragment, such as https://status.example.com"))
+	}
 	if v := get("NOROSHI_DEV_NO_AUTH"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {

@@ -151,10 +151,14 @@ type Page struct {
 	WordmarkDark string `yaml:"wordmark_dark" json:"-"`
 	// ShowTitle false hides the title text in the masthead. The browser
 	// tab and the wordmark's alt text keep it.
-	ShowTitle *bool    `yaml:"show_title" json:"-"`
-	Alert     *bool    `yaml:"alert" json:"-"`
-	Notify    []string `yaml:"notify" json:"-"`
-	Groups    []Group  `yaml:"groups" json:"groups"`
+	ShowTitle *bool `yaml:"show_title" json:"-"`
+	// Description and OGImage are what link previews in chat apps show for
+	// the page: a line under the title, and a picture by its http(s) URL.
+	Description i18n.Text `yaml:"description" json:"-"`
+	OGImage     string    `yaml:"og_image" json:"-"`
+	Alert       *bool     `yaml:"alert" json:"-"`
+	Notify      []string  `yaml:"notify" json:"-"`
+	Groups      []Group   `yaml:"groups" json:"groups"`
 }
 
 // TitleShown reports whether the masthead shows the title text.
@@ -566,6 +570,14 @@ func (f *File) validate() error {
 		if p.WordmarkDark != "" && p.Wordmark == "" {
 			bad(pw, "wordmark_dark needs a wordmark for the light mode")
 		}
+		for k, v := range p.Description {
+			if strings.ContainsAny(v, "\r\n") {
+				bad(pw, "description for %q must be one line", k)
+			}
+		}
+		if p.OGImage != "" && !imageURL(p.OGImage) {
+			bad(pw, "og_image must be an http or https URL with a host and no user name")
+		}
 		for _, k := range p.Notify {
 			if !notifierKeys[k] {
 				bad(pw, "notify: unknown notifier %q", k)
@@ -712,4 +724,55 @@ func checkDockerHost(h string) error {
 		return nil
 	}
 	return errors.New("docker_host must start with unix:// or tcp://")
+}
+
+// imageURL tells whether s is an address a link preview can fetch a picture
+// from. It goes into the public page.
+func imageURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && webURL(u)
+}
+
+// PublicURL tells whether s, NOROSHI_BASE_URL, can start the absolute
+// addresses of public pages: no query or fragment for the path to land in.
+func PublicURL(s string) bool {
+	u, err := url.Parse(s)
+	return err == nil && webURL(u) && !strings.ContainsAny(s, "?#")
+}
+
+// webURL tells whether u is http or https with a well-formed host name, a
+// port in range if it has one, and no user name or password.
+func webURL(u *url.URL) bool {
+	if (u.Scheme != "https" && u.Scheme != "http") || !hostName(u.Hostname()) || u.User != nil {
+		return false
+	}
+	if p := u.Port(); p != "" {
+		n, err := strconv.Atoi(p)
+		return err == nil && n >= 1 && n <= 65535
+	}
+	return true
+}
+
+// hostName tells whether h is an IP address or a host name with no empty
+// label and, in ASCII, only letters, digits, hyphens and underscores. Other
+// characters pass, for an internationalized name; the browser checks the rest.
+func hostName(h string) bool {
+	if net.ParseIP(h) != nil {
+		return true
+	}
+	h = strings.TrimSuffix(h, ".")
+	if h == "" {
+		return false
+	}
+	for _, l := range strings.Split(h, ".") {
+		if l == "" {
+			return false
+		}
+		for _, c := range l {
+			if c < 0x80 && !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+				return false
+			}
+		}
+	}
+	return true
 }

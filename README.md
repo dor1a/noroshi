@@ -118,6 +118,8 @@ pages:
   - key: public
     title: Example
     logo: logo.png          # a file works too, relative to the config file
+    description: What is up and what is down   # shown under the title in link previews
+    og_image: https://cdn.example.com/card.png  # the picture in link previews
     alert: false            # already covered by container alerts elsewhere
     groups:
       - key: game
@@ -137,6 +139,8 @@ pages:
 | `logo` | page, `admin` | An http(s) URL, fetched once at startup, or a file path relative to the config file. svg, png, jpg, webp, gif, or ico, up to 1 MiB. Shown next to the title and used as the favicon. If it cannot be loaded, noroshi logs a warning and shows its own mark |
 | `wordmark` | page, `admin` | A wide logo drawn in the title's place, at about the title's height. Loaded like `logo`. With a wordmark, `logo` is only the favicon. If the wordmark cannot be loaded, the logo and title text show instead. In the admin masthead it replaces both the logo and the title |
 | `wordmark_dark` | page, `admin` | The wordmark's version for the dark mode, such as a white one. Needs `wordmark` |
+| `description` | page | One line that link previews in chat apps and search engines show under the title. Text or one per locale, like `title` |
+| `og_image` | page | The http(s) URL of the picture link previews show, best at 1200x630. Previews fetch it themselves, so it is not loaded at startup |
 | `show_title` | page | `false` hides the title text in the masthead, for a wordmark that already says it. The browser tab and the image's alt text keep the title. On by default |
 | `title` | `admin` | Name in the admin masthead and browser tabs. Defaults to `noroshi` |
 | `gravatar` | `admin` | `true` shows each admin's Gravatar, found by a SHA-256 hash of the email in the ID token. Browsers then load those images from gravatar.com. Off by default |
@@ -165,7 +169,7 @@ pages:
 | `discord` | Channel settings, Integrations, Webhooks | Sent as an embed with `@` mentions turned off |
 | `teams` | Channel, Workflows, "Send webhook alerts to a channel" | Sent as an Adaptive Card. A workflow belongs to the person who made it, so add a co-owner |
 
-Delivery is retried on network errors, 429, and 5xx, three tries in all, and each result shows on the incident's admin page. Requests follow `HTTPS_PROXY`. Set `NOROSHI_BASE_URL` so messages link to the incident.
+Delivery is retried on network errors, 429, and 5xx, three tries in all, and each result shows on the incident's admin page. Requests follow `HTTPS_PROXY`. Set `NOROSHI_BASE_URL` so messages link to the incident; link previews of public pages take their address from it too.
 
 An incident that names components on several pages goes to the channels of each of those pages, once per channel. Each message has the title, link, and components of the page the channel belongs to, so a public page's channel never lists a private page's components.
 

@@ -197,9 +197,12 @@ func (s *Server) handlePublicIncident(w http.ResponseWriter, r *http.Request) {
 		home = "/p/" + p.Key
 	}
 	logo := s.logoURL(p.Key)
+	title := p.Title.Get(locale)
+	tab := docTitle(title, in.Title)
 	s.render(w, http.StatusOK, "incident", incidentPage{
-		Locale: locale, Theme: s.theme(w, r), DocTitle: docTitle(p.Title.Get(locale), in.Title),
-		PageTitle: p.Title.Get(locale), Home: home, Logo: logo, Favicon: logo, Brand: s.brand(p.Key), Inc: iv,
+		Locale: locale, Theme: s.theme(w, r), DocTitle: tab,
+		PageTitle: title, Home: home, Logo: logo, Favicon: logo, Brand: s.brand(p.Key), Inc: iv,
+		OG: s.pageOG(p.Key, title, tab, locale, incidentPath(p.Key, in.ID), isAdminView(r)),
 	})
 }
 
@@ -207,6 +210,7 @@ type incidentPage struct {
 	Locale, Theme, DocTitle, PageTitle, Home, Logo, Favicon string
 	Brand                                                   brand
 	Inc                                                     incidentView
+	OG                                                      *ogView
 }
 
 // handleLogo serves a page's logo. Private pages keep theirs behind sign-in.

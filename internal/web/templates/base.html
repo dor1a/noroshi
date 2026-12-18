@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.DocTitle}}</title>
+{{with og .}}{{template "og" .}}{{end}}
 <link rel="icon" href="{{favicon .}}">
 <link rel="stylesheet" href="{{asset "style.css"}}">
 <script src="{{asset "mode.js"}}"></script>
@@ -39,4 +40,16 @@
   <p><a href="/">{{t .Locale "nav.home"}}</a></p>
 </main>
 {{template "foot" .}}
+{{- end}}
+
+{{define "og" -}}
+{{with .Description}}<meta name="description" content="{{.}}">
+{{end}}<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{.SiteName}}">
+<meta property="og:title" content="{{.Title}}">
+{{with .Description}}<meta property="og:description" content="{{.}}">
+{{end}}{{with .URL}}<meta property="og:url" content="{{.}}">
+{{end}}{{with .Image}}<meta property="og:image" content="{{.}}">
+<meta property="og:image:alt" content="{{$.SiteName}}">
+{{end}}<meta name="twitter:card" content="{{if .Image}}summary_large_image{{else}}summary{{end}}">
 {{- end}}
